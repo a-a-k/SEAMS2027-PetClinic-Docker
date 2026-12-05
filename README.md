@@ -5,26 +5,21 @@ Spring PetClinic can return a successful HTTP response with the correct owner wh
 ## Run the demo
 
 Start Docker Desktop or Docker Engine with Compose and Linux/amd64 containers.
-On Windows, double-click **Reproduce.cmd** in this checkout. The first run
-downloads and verifies the 1.46 GiB release ZIP, extracts it to `package/`,
-and starts the demo. Later runs reuse that directory.
+Set `PETCLINIC_SOURCE_URL` to the study's Anonymous GitHub repository link
+or a direct HTTPS ZIP link. Use the snapshot that contains
+`experiment/scripts/review_replay.py`. The review copy can set the URL in
+`.env`. Use `.env.example` as the template.
 
-To run on Linux, macOS, or Windows without a checkout, download the
-[Docker package](https://github.com/a-a-k/SEAMS2027-PetClinic-Docker/releases/download/v1.0.0/SEAMS2027-PetClinic-Docker.zip),
-extract it to a writable directory, and run this command from the extracted
-directory. On Windows you can also double-click the `Reproduce.cmd` in the ZIP.
+On Windows, double-click **Reproduce.cmd**. If the source URL is missing,
+the launcher asks for it. On macOS or Linux, run
 
 ```sh
 docker compose run --rm demo
 ```
 
-Compose builds the replay image offline using the Python runtime, code,
-measurements and reference results in the archive.
-
-The checkout launcher uses Compose 2.20.3 or newer and saves results under
-`package/output/`. From the directly extracted archive, results go to `output/`.
-Use the extracted package directory for the Compose commands below, or run them
-from the checkout once its `package/` is in place.
+The container downloads the source snapshot into its temporary directory and
+runs its replay script with the measurements for pair 1 included here. Each
+run saves its results under `output/`.
 
 The terminal ends with **REPLAY OK**. Open `report.md` in the new `output/demo-*` directory to see the predictions and observed counts. The first recorded pair gives the following results.
 
@@ -40,20 +35,23 @@ For the visit requirement under treatment, EmaC and the hand-maintained dynamic 
 | Command | Result |
 | --- | --- |
 | `docker compose run --rm reproduce` | Rebuild the trace graphs from the original Jaeger chunks, rerun discovery and secondary analyses, and score 240,000 recorded responses across 20 control/treatment pairs. |
-| `docker compose run --rm pilot` | Start the PetClinic and telemetry services and collect one new pair of measurements. |
-| `docker compose run --rm full` | Run a new pilot followed by 20 fresh confirmatory pairs. Allow several hours. |
 
-Each run writes a new directory under `output/`. For a replay, `journeys.json` contains the per-journey values and `aggregate/report.md` summarizes the study. The live modes use a privileged Linux container with its own Docker daemon. The pilot took about 22 minutes on an x86-64 Docker Desktop host with 8 CPUs and 15.5 GiB available to Docker.
+For `reproduce`, extract the complete recorded evidence into `evidence/` so
+that `evidence/pair-01/` through `evidence/pair-20/` are present. The original
+study's `experiment/README.md` describes how to collect fresh measurements.
+
+`journeys.json` contains per-journey values. `aggregate/report.md` summarizes
+the study.
 
 ## Inspect or reuse the materials
 
-The unpacked archive contains the analysis source, raw evidence, reference
-results and pinned Java sources. `source/experiment/README.md` describes the
-protocol, and `source/experiment/journey-contract.json` defines the requirements.
+The downloaded source contains the analysis code and reference results.
+`experiment/README.md` describes the protocol, and
+`experiment/journey-contract.json` defines the requirements.
 Each condition under `evidence/pair-NN/` contains the bootstrap and measurement
 metrics, raw Jaeger chunks and normalized traces. That condition's
 `outcome/oracle-summary.ndjson.gz` contains the independent response labels.
 
 The authors' code, documentation and study data are distributed under the
-MIT License in `LICENSE`. The upstream PetClinic license and notices are in
-`source/vendor/application-signals-demo/` in the unpacked archive.
+MIT License in `LICENSE`. The study source identifies the pinned upstream
+PetClinic revision and its license.

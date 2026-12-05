@@ -1,4 +1,25 @@
 name: seams-petclinic-artifact
 
-include:
-  - ./package/compose.yaml
+x-replay: &replay
+  image: python:3.12.8-slim@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0
+  environment:
+    PETCLINIC_SOURCE_URL: ${PETCLINIC_SOURCE_URL:?Set the source repository URL in .env}
+    PYTHONDONTWRITEBYTECODE: "1"
+    PYTHONUNBUFFERED: "1"
+  entrypoint: ["python", "/launcher/replay.py"]
+
+services:
+  demo:
+    <<: *replay
+    command: ["demo"]
+    volumes:
+      - ./replay.py:/launcher/replay.py:ro
+      - ./demo-evidence.zip:/launcher/demo-evidence.zip:ro
+      - ./output:/output
+  reproduce:
+    <<: *replay
+    command: ["reproduce"]
+    volumes:
+      - ./replay.py:/launcher/replay.py:ro
+      - ./evidence:/evidence:ro
+      - ./output:/output
