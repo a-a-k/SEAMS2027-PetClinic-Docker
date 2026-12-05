@@ -17,7 +17,16 @@ try {
     $archive = Join-Path $stage 'artifact.zip'
     Write-Host 'Downloading the PetClinic Docker package (1.46 GiB)...'
     Invoke-WebRequest -Uri $releaseUrl -UseBasicParsing -OutFile $archive
-    if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expectedHash) {
+
+    $sha256 = [Security.Cryptography.SHA256]::Create()
+    $stream = [IO.File]::OpenRead($archive)
+    try {
+        $actualHash = [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-', '')
+    } finally {
+        $stream.Dispose()
+        $sha256.Dispose()
+    }
+    if ($actualHash -ne $expectedHash) {
         throw 'The downloaded package failed the SHA-256 check.'
     }
 
