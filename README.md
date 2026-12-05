@@ -4,24 +4,27 @@ Spring PetClinic can return a successful HTTP response with the correct owner wh
 
 ## Run the demo
 
-Download `SEAMS2027-PetClinic-Docker.zip` (1.46 GiB) from the artifact link in
-the paper. Start Docker with Compose and Linux/amd64 containers. Extract the
-archive into a writable directory so that `README.md` and `compose.yaml` are
-at its root. From that directory run
+Start Docker Desktop or Docker Engine with Compose and Linux/amd64 containers.
+On Windows, double-click **Reproduce.cmd** in this checkout. The first run
+downloads and verifies the 1.46 GiB release ZIP, extracts it to `package/`,
+and starts the demo. Later runs reuse that directory.
+
+To run on Linux, macOS, or Windows without a checkout, download the
+[Docker package](https://github.com/a-a-k/SEAMS2027-PetClinic-Docker/releases/download/v1.0.0/SEAMS2027-PetClinic-Docker.zip),
+extract it to a writable directory, and run this command from the extracted
+directory. On Windows you can also double-click the `Reproduce.cmd` in the ZIP.
 
 ```sh
 docker compose run --rm demo
 ```
 
-On Windows, double-click **Reproduce.cmd** in the extracted directory.
 Compose builds the replay image offline using the Python runtime, code,
 measurements and reference results in the archive.
 
-To use the separate launcher repository, extract the ZIP into its `package/`
-subdirectory so that `package/compose.yaml` exists. Run the same command from
-the launcher directory, or double-click its **Reproduce.cmd** on Windows.
-This launcher uses Compose 2.20.3 or newer and writes the run output under
-`package/output/`.
+The checkout launcher uses Compose 2.20.3 or newer and saves results under
+`package/output/`. From the directly extracted archive, results go to `output/`.
+Use the extracted package directory for the Compose commands below, or run them
+from the checkout once its `package/` is in place.
 
 The terminal ends with **REPLAY OK**. Open `report.md` in the new `output/demo-*` directory to see the predictions and observed counts. The first recorded pair gives the following results.
 
